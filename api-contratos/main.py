@@ -1,6 +1,7 @@
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException , Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from datetime import date, timedelta
 
 import models
 from database import Base, engine, get_db
@@ -37,6 +38,22 @@ def create_contract(data: CreateContract, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(contract)
     return contract
+
+@app.get("/contracts/expiring", response_model=list[ContractResponse])
+def list_expiring_contracts(
+    days: int = Query(default=30, ge=1, le=365), db: Session = Depends(get_db)
+):
+    today = date.today()
+    limit = today + timedelta(days=days)
+
+    query = (
+        select(models.Contract)
+        .where(models.Contract.status == "active")
+        .where(models.Contract.expiration_date >= today)
+        .where(models.Contract.expiration_date <= limit)
+        .order_by(models.Contract.expiration_date)
+    )
+    return db.scalars(query).all()
 
 @app.get("/contracts/{contract_id}", response_model=ContractResponse)
 def consult_contract(contract_id: int, db: Session = Depends(get_db)):
