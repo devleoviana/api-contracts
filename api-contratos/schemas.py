@@ -29,7 +29,7 @@ class UpdateContract(BaseModel):
     value: float | None = Field(default= None, gt=0)
     start_date: date | None = None
     expiration_date: date | None = None
-    status: ContractStatus = None = None
+    status: ContractStatus | None = None
 
 class ContractResponse (CreateContract):
     model_config = ConfigDict(from_attributes=True)
