@@ -39,6 +39,10 @@ def create_contract(data: CreateContract, db: Session = Depends(get_db)):
     db.refresh(contract)
     return contract
 
+@app.get("/contracts", response_model=list[ContractResponse])
+def list_contracts(db: Session = Depends(get_db)):
+    return db.scalars(select(models.Contract)).all()
+
 @app.get("/contracts/expiring", response_model=list[ContractResponse])
 def list_expiring_contracts(
     days: int = Query(default=30, ge=1, le=365), db: Session = Depends(get_db)
